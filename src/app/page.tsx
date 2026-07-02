@@ -1,65 +1,187 @@
-import Image from "next/image";
+import React from 'react';
+import Link from 'next/link';
+import { db } from '@/lib/db';
+import { HeroCarousel } from '@/components/HeroCarousel';
+import { DealsOfTheDay } from '@/components/DealsOfTheDay';
+import { ProductCard } from '@/components/ProductCard';
+import { 
+  Laptop, 
+  Shirt, 
+  ChefHat, 
+  Apple, 
+  Sparkles, 
+  Dumbbell, 
+  Star, 
+  ArrowRight,
+  TrendingUp
+} from 'lucide-react';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+const CATEGORY_TILES = [
+  {
+    name: "electronics",
+    label: "Electronics",
+    description: "Laptops, Mobiles, Audio",
+    icon: Laptop,
+    bgGradient: "from-blue-500 to-indigo-600 shadow-blue-500/10",
+  },
+  {
+    name: "fashion",
+    label: "Fashion Apparel",
+    description: "Jeans, Shirts, Sneakers",
+    icon: Shirt,
+    bgGradient: "from-rose-500 to-pink-600 shadow-rose-500/10",
+  },
+  {
+    name: "home",
+    label: "Home & Kitchen",
+    description: "Blenders, Coffee, Decor",
+    icon: ChefHat,
+    bgGradient: "from-amber-500 to-orange-600 shadow-amber-500/10",
+  },
+  {
+    name: "grocery",
+    label: "Groceries",
+    description: "Rice, Olive Oil, Honey",
+    icon: Apple,
+    bgGradient: "from-emerald-500 to-teal-600 shadow-emerald-500/10",
+  },
+  {
+    name: "beauty",
+    label: "Beauty Care",
+    description: "Serums, Fragrance, UV protection",
+    icon: Sparkles,
+    bgGradient: "from-purple-500 to-fuchsia-600 shadow-purple-500/10",
+  },
+  {
+    name: "sports",
+    label: "Sports & Gym",
+    description: "Yoga Mats, Dumbbells",
+    icon: Dumbbell,
+    bgGradient: "from-cyan-500 to-sky-600 shadow-cyan-500/10",
+  }
+];
+
+export default async function Home() {
+  // Fetch products from database / fallback store
+  const allProducts = (await db.product.findMany()) as any[];
+
+  // Helper to slice products by category
+  const getCategoryProducts = (cat: string, limit = 4) => {
+    return allProducts.filter(p => p.category === cat).slice(0, limit);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+      
+      {/* 1. HERO CAROUSEL */}
+      <HeroCarousel />
+
+      {/* 2. CATEGORY TILES GRID */}
+      <section className="space-y-6">
+        <div className="flex items-center space-x-2">
+          <TrendingUp className="h-5 w-5 text-[#1A3E8C] dark:text-[#FFC107]" />
+          <h2 className="text-xl font-extrabold tracking-tight">Explore Categories</h2>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {CATEGORY_TILES.map((cat, idx) => {
+            const Icon = cat.icon;
+            return (
+              <Link
+                key={idx}
+                href={`/products?category=${cat.name}`}
+                className="group relative overflow-hidden rounded-2xl border border-border-color bg-card-bg p-5 shadow-sm hover:shadow-md hover:border-[#1A3E8C]/20 dark:hover:border-[#FFC107]/20 transition-all duration-300 flex flex-col justify-between h-[150px]"
+              >
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${cat.bgGradient} text-white shadow-sm transition-transform duration-300 group-hover:scale-110`}>
+                  <Icon className="h-5.5 w-5.5" />
+                </div>
+                <div className="space-y-0.5">
+                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 group-hover:text-[#1A3E8C] dark:group-hover:text-[#FFC107] transition-colors duration-200 capitalize">
+                    {cat.label}
+                  </h3>
+                  <p className="text-[10px] text-slate-400 font-light truncate">
+                    {cat.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </main>
+      </section>
+
+      {/* 3. DEALS OF THE DAY */}
+      <DealsOfTheDay products={allProducts} />
+
+      {/* 4. FEATURED PRODUCTS BY CATEGORY */}
+      
+      {/* Electronics Showcase */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold tracking-tight flex items-center space-x-2">
+            <span className="h-1.5 w-3.5 rounded-full bg-[#1A3E8C] dark:bg-[#FFC107]"></span>
+            <span>Premium Electronics</span>
+          </h2>
+          <Link 
+            href="/products?category=electronics" 
+            className="group flex items-center space-x-1 text-sm font-semibold text-[#1A3E8C] dark:text-[#FFC107] hover:underline"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {getCategoryProducts('electronics').map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* Fashion Showcase */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold tracking-tight flex items-center space-x-2">
+            <span className="h-1.5 w-3.5 rounded-full bg-rose-500"></span>
+            <span>Voguish Fashion</span>
+          </h2>
+          <Link 
+            href="/products?category=fashion" 
+            className="group flex items-center space-x-1 text-sm font-semibold text-[#1A3E8C] dark:text-[#FFC107] hover:underline"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {getCategoryProducts('fashion').map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* Sports Showcase */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold tracking-tight flex items-center space-x-2">
+            <span className="h-1.5 w-3.5 rounded-full bg-emerald-500"></span>
+            <span>Sports & Health Fit</span>
+          </h2>
+          <Link 
+            href="/products?category=sports" 
+            className="group flex items-center space-x-1 text-sm font-semibold text-[#1A3E8C] dark:text-[#FFC107] hover:underline"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {getCategoryProducts('sports').map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
     </div>
   );
 }
+

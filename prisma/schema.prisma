@@ -1,0 +1,55 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  orders    Order[]
+  addresses Address[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  mrp         Float
+  category    String
+  brand       String
+  images      String[] // Prisma supports String[] on PostgreSQL
+  rating      Float
+  stock       Int
+  specs       Json     // Store arbitrary key-value technical specifications
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  userId    String
+  items     Json     // Store list of items: { productId, name, price, quantity, image, variant }
+  total     Float
+  status    String   // e.g. "Placed", "Shipped", "Out for Delivery", "Delivered"
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Address {
+  id      String @id @default(cuid())
+  userId  String
+  line1   String
+  city    String
+  state   String
+  pincode String
+  user    User   @relation(fields: [userId], references: [id])
+}
